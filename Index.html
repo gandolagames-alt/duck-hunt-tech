@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦆 Duck Hunt Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080f;--surface:#10101e;--card:#14142a;--card2:#1a1a35;
+  --border:rgba(255,255,255,0.08);--duck:#F5C842;--duck2:#f0b800;
+  --text:#eaeeff;--muted:#7888aa;--green:#22c55e;--red:#ef4444;
+  --orange:#f97316;--blue:#38bdf8;--purple:#a78bfa;--teal:#2dd4bf;
+  --s1:#F5C842;--s2:#38bdf8;--s3:#ef4444;--s4:#a78bfa;--s5:#2dd4bf;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* DUCK BACKGROUND */
+#duck-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-duck{position:absolute;font-size:1.6rem;opacity:0.07;animation:floatDuck linear infinite;user-select:none;}
+@keyframes floatDuck{
+  0%{transform:translateX(-80px) translateY(100vh) rotate(0deg);}
+  25%{transform:translateX(calc(var(--sway)*1px)) translateY(75vh) rotate(15deg);}
+  50%{transform:translateX(calc(var(--sway)*-1px)) translateY(50vh) rotate(-10deg);}
+  75%{transform:translateX(calc(var(--sway)*0.5px)) translateY(25vh) rotate(8deg);}
+  100%{transform:translateX(-80px) translateY(-80px) rotate(0deg);}
+}
+
+.screen{display:none;min-height:100vh;padding:24px 20px;position:relative;z-index:1;}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.screen.top{justify-content:flex-start;padding-top:24px;}
+
+/* LOGO */
+.logo{text-align:center;margin-bottom:1.5rem;}
+.logo-ducks{font-size:2.2rem;letter-spacing:4px;display:block;margin-bottom:4px;}
+.logo-ducks span{display:inline-block;animation:duckbob 2s ease-in-out infinite;}
+.logo-ducks span:nth-child(2){animation-delay:.15s}
+.logo-ducks span:nth-child(3){animation-delay:.3s}
+.logo-ducks span:nth-child(4){animation-delay:.45s}
+.logo-ducks span:nth-child(5){animation-delay:.6s}
+@keyframes duckbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.logo h1{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:4px;color:var(--duck);text-transform:uppercase;}
+.logo h2{font-size:2rem;font-weight:800;line-height:1.1;}
+
+.big-card{background:var(--card);border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:2rem;width:100%;max-width:500px;}
+.field-label{font-size:.78rem;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;margin-bottom:6px;}
+.field-input{background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.12);border-radius:12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:1rem;padding:.75rem 1rem;width:100%;outline:none;transition:border-color .2s;}
+.field-input:focus{border-color:var(--duck);}
+.field-input::placeholder{color:var(--muted);}
+.field-input.err{border-color:var(--red)!important;}
+.field-err{font-size:.78rem;color:var(--red);margin-top:4px;min-height:18px;}
+
+.btn-primary{background:var(--duck);color:#0a0a15;border:none;border-radius:14px;font-family:'Outfit',sans-serif;font-size:1.05rem;font-weight:800;padding:.9rem 2rem;cursor:pointer;width:100%;margin-top:1rem;transition:transform .15s,box-shadow .15s;letter-spacing:.5px;}
+.btn-primary:hover{transform:scale(1.03);box-shadow:0 8px 30px rgba(245,200,66,.3);}
+.btn-secondary{background:transparent;border:1.5px solid var(--border);border-radius:12px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;padding:.8rem 1.5rem;cursor:pointer;width:100%;margin-top:.6rem;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--duck);color:var(--duck);}
+
+/* RIBBON */
+.ribbon{width:100%;max-width:700px;display:flex;align-items:center;gap:6px;margin-bottom:20px;}
+.ribbon-step{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,0.08);transition:background .4s;}
+.ribbon-step.done{background:var(--duck);}
+.ribbon-step.active{background:rgba(245,200,66,.4);}
+
+/* TOPBAR */
+.topbar{width:100%;max-width:750px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.topbar-team{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--duck);}
+.topbar-score{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);}
+.topbar-score strong{color:var(--text);}
+
+.min-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.3);border-radius:99px;font-size:.78rem;color:var(--orange);padding:4px 12px;margin-bottom:1rem;}
+
+/* INTRO */
+#screen-intro .big-card{border-color:rgba(245,200,66,.2);}
+.intro-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1.2rem 0;}
+.info-item{background:rgba(255,255,255,.04);border-radius:10px;padding:.7rem;text-align:center;}
+.info-item .ii-num{font-size:1.5rem;font-weight:800;color:var(--duck);}
+.info-item .ii-lbl{font-size:.75rem;color:var(--muted);}
+.station-preview{display:flex;flex-direction:column;gap:6px;margin:1rem 0;}
+.sp-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border-radius:10px;padding:.6rem .9rem;font-size:.85rem;}
+.sp-duck{font-size:1.2rem;}.sp-name{flex:1;}.sp-pts{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);}
+
+/* QUIZ */
+.quiz-wrap{width:100%;max-width:700px;}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.q-counter{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--muted);}
+.timer-pill{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--duck);background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);border-radius:99px;padding:4px 14px;transition:color .3s,background .3s,border-color .3s;}
+.timer-pill.urgent{color:var(--red);background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);}
+.q-prog{height:5px;background:rgba(255,255,255,.07);border-radius:99px;margin-bottom:14px;overflow:hidden;}
+.q-prog-fill{height:100%;background:var(--s1);border-radius:99px;transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.5rem;margin-bottom:12px;}
+.q-num{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--s1);letter-spacing:2px;margin-bottom:.6rem;}
+.q-text{font-size:1.1rem;font-weight:600;line-height:1.5;}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.opt-btn{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;padding:.85rem 1rem;cursor:pointer;text-align:left;transition:all .2s;line-height:1.4;display:flex;align-items:flex-start;gap:8px;}
+.opt-btn:hover:not(:disabled){border-color:var(--s1);background:rgba(245,200,66,.08);}
+.opt-btn.correct{border-color:var(--green)!important;background:rgba(34,197,94,.12)!important;color:#86efac;}
+.opt-btn.wrong{border-color:var(--red)!important;background:rgba(239,68,68,.12)!important;color:#fca5a5;}
+.opt-btn:disabled{cursor:default;}
+.opt-ltr{font-family:'Space Mono',monospace;font-weight:700;color:var(--s1);font-size:.82rem;flex-shrink:0;margin-top:1px;}
+.opt-btn.correct .opt-ltr{color:var(--green);}
+.opt-btn.wrong .opt-ltr{color:var(--red);}
+.q-feedback{display:none;background:var(--card2);border-radius:12px;padding:.9rem 1.1rem;margin-top:10px;font-size:.87rem;color:var(--muted);line-height:1.6;border-left:3px solid var(--duck);}
+.q-feedback.show{display:block;}
+.q-feedback strong{color:var(--text);}
+
+/* PASS/FAIL */
+.result-icon{font-size:4rem;margin-bottom:.5rem;display:block;text-align:center;animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.result-title{font-size:2rem;font-weight:800;text-align:center;margin-bottom:.3rem;}
+.result-sub{color:var(--muted);text-align:center;margin-bottom:1.2rem;font-size:.95rem;}
+.score-display{text-align:center;margin-bottom:1.2rem;}
+.score-big{font-size:3.5rem;font-weight:800;color:var(--duck);line-height:1;}
+.score-label{font-size:.85rem;color:var(--muted);margin-top:2px;}
+.score-pts{display:inline-block;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.3);border-radius:10px;padding:.4rem 1.2rem;font-family:'Space Mono',monospace;font-size:.9rem;color:var(--duck);margin-top:.6rem;}
+.fail-msg{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:.9rem 1.1rem;font-size:.88rem;color:#fca5a5;line-height:1.6;text-align:center;margin-bottom:1rem;}
+.fail-min{font-size:.78rem;color:var(--muted);text-align:center;margin-bottom:1rem;}
+
+/* MONTE O PC */
+.pc-wrap{width:100%;max-width:800px;}
+.pc-two-col{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:12px;}
+.case-col{flex:1;min-width:280px;}
+.parts-col{width:220px;min-width:190px;}
+.col-label{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:2px;color:var(--muted);margin-bottom:8px;}
+.pc-case{background:var(--card);border:1.5px solid rgba(56,189,248,.15);border-radius:16px;padding:1.1rem;}
+.pc-slot{border:2px dashed rgba(255,255,255,.12);border-radius:10px;padding:.6rem .9rem;margin-bottom:8px;min-height:50px;display:flex;align-items:center;gap:10px;transition:all .2s;cursor:pointer;}
+.pc-slot:hover{border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.05);}
+.pc-slot.slot-correct{border-color:var(--green);background:rgba(34,197,94,.1);border-style:solid;}
+.pc-slot.slot-wrong{border-color:var(--red);background:rgba(239,68,68,.1);border-style:solid;}
+.pc-slot.slot-over{border-color:var(--s2);background:rgba(56,189,248,.1);border-style:solid;}
+.slot-ico{font-size:1.3rem;}.slot-info{flex:1;}.slot-name{font-size:.72rem;color:var(--muted);}.slot-filled{font-size:.88rem;font-weight:600;}.slot-check{font-size:.85rem;}
+.pc-parts{display:flex;flex-direction:column;gap:7px;}
+.pc-part{background:rgba(56,189,248,.08);border:1.5px solid rgba(56,189,248,.2);border-radius:10px;padding:.6rem .9rem;cursor:grab;display:flex;align-items:center;gap:8px;transition:all .2s;user-select:none;}
+.pc-part:hover{border-color:var(--s2);background:rgba(56,189,248,.16);}
+.pc-part:active{cursor:grabbing;}
+.pc-part.part-dragging{opacity:.35;}
+.pc-part.part-used{opacity:.28;pointer-events:none;}
+.part-ico{font-size:1.2rem;}.part-name{font-size:.83rem;font-weight:600;color:var(--s2);}.part-desc2{font-size:.7rem;color:var(--muted);}
+.pc-timer{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--s2);}
+.pc-timer.urgent{color:var(--red);}
+
+/* DIAGNÓSTICO */
+.diag-wrap{width:100%;max-width:700px;}
+.terminal{background:#000e08;border:1px solid rgba(34,197,94,.2);border-radius:14px;padding:1rem 1.3rem;margin-bottom:12px;font-family:'Space Mono',monospace;font-size:.78rem;}
+.term-hdr{display:flex;align-items:center;gap:7px;margin-bottom:.7rem;padding-bottom:.5rem;border-bottom:1px solid rgba(34,197,94,.1);}
+.dot{width:10px;height:10px;border-radius:50%;}
+.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+.term-ttl{color:rgba(34,197,94,.45);font-size:.65rem;letter-spacing:2px;}
+.term-line{color:#00ff88;line-height:1.85;}
+.term-line .tl-err{color:#f87171;}.term-line .tl-warn{color:#fb923c;}.term-line .tl-ok{color:#4ade80;}.term-line .tl-lbl{color:rgba(0,255,136,.4);}
+.diag-q{background:var(--card);border:1px solid rgba(239,68,68,.15);border-radius:14px;padding:1.2rem 1.4rem;margin-bottom:10px;}
+.diag-ql{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--s3);letter-spacing:2px;margin-bottom:.5rem;}
+.diag-qt{font-size:1.05rem;font-weight:600;line-height:1.5;}
+.diag-choices{display:flex;flex-direction:column;gap:7px;}
+.diag-btn{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:11px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;padding:.8rem 1.1rem;cursor:pointer;text-align:left;transition:all .2s;display:flex;align-items:center;gap:9px;}
+.diag-btn:hover:not(:disabled){border-color:var(--s3);background:rgba(239,68,68,.08);}
+.diag-btn.correct{border-color:var(--green)!important;background:rgba(34,197,94,.1)!important;color:#86efac;}
+.diag-btn.wrong{border-color:var(--red)!important;background:rgba(239,68,68,.12)!important;color:#fca5a5;}
+.diag-btn:disabled{cursor:default;}
+.diag-num{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--orange);min-width:20px;}
+.diag-fb{display:none;background:var(--card2);border-radius:11px;padding:.8rem 1rem;margin-top:8px;font-size:.85rem;color:var(--muted);line-height:1.6;border-left:3px solid var(--duck);}
+.diag-fb.show{display:block;}
+.btn-next-diag{display:none;background:var(--s3);color:white;border:none;border-radius:11px;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;padding:.7rem 1.8rem;cursor:pointer;margin-top:8px;float:right;}
+.btn-next-diag.show{display:inline-block;}
+
+/* SEQUÊNCIA */
+.seq-wrap{width:100%;max-width:680px;}
+.seq-challenge{background:var(--card);border:1px solid rgba(167,139,250,.2);border-radius:14px;padding:1.1rem 1.4rem;margin-bottom:10px;}
+.seq-cn{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--s4);letter-spacing:2px;margin-bottom:.4rem;}
+.seq-ct{font-size:1rem;font-weight:600;line-height:1.5;}
+.seq-hint{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:9px;padding:.5rem 1rem;font-size:.8rem;color:var(--s4);text-align:center;margin-bottom:10px;}
+.sortable{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.sort-item{background:var(--card2);border:1.5px solid var(--border);border-radius:11px;padding:.8rem 1rem;cursor:grab;user-select:none;display:flex;align-items:center;gap:10px;transition:all .2s;}
+.sort-item:active{cursor:grabbing;}
+.sort-item.si-drag{opacity:.3;}
+.sort-item.si-over{border-color:var(--s4);background:rgba(167,139,250,.1);}
+.sort-item.si-ok{border-color:var(--green);background:rgba(34,197,94,.07);}
+.sort-item.si-fail{border-color:var(--red);background:rgba(239,68,68,.07);}
+.si-handle{color:var(--muted);}.si-num{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);min-width:22px;}.si-ico{font-size:1.2rem;}.si-text{flex:1;font-size:.88rem;line-height:1.4;}.si-status{min-width:18px;font-size:.85rem;}
+.seq-score-bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-family:'Space Mono',monospace;font-size:.75rem;color:var(--muted);}
+.seq-score-bar strong{color:var(--duck);}
+.btn-check-seq{background:var(--s4);color:white;border:none;border-radius:11px;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:700;padding:.75rem 1.8rem;cursor:pointer;}
+.btn-check-seq:hover{opacity:.88;}
+.btn-next-seq{display:none;background:transparent;border:1.5px solid var(--s4);border-radius:11px;color:var(--s4);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;padding:.75rem 1.8rem;cursor:pointer;margin-left:8px;}
+.btn-next-seq.show{display:inline-block;}
+.seq-fb{display:none;background:var(--card2);border-radius:11px;padding:.85rem 1rem;margin-top:8px;font-size:.85rem;color:var(--muted);line-height:1.6;border-left:3px solid var(--duck);}
+.seq-fb.show{display:block;}
+
+/* CAÇA-PALAVRAS */
+.caca-wrap{width:100%;max-width:860px;}
+.caca-two{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;}
+.grid-col{flex:1;min-width:300px;}
+.words-col{width:210px;min-width:180px;}
+#word-grid{display:grid;gap:3px;user-select:none;}
+.cell{background:var(--card);border:1px solid rgba(45,212,191,.08);border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .15s;aspect-ratio:1;}
+.cell:hover{background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.4);}
+.cell.c-sel{background:rgba(245,200,66,.2);border-color:var(--duck);color:var(--duck);}
+.cell.c-found{cursor:default;}
+.cell.cf0{background:rgba(255,100,100,.18);border-color:#f87171;color:#f87171}
+.cell.cf1{background:rgba(74,222,128,.18);border-color:#4ade80;color:#4ade80}
+.cell.cf2{background:rgba(129,140,248,.18);border-color:#818cf8;color:#818cf8}
+.cell.cf3{background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fbbf24}
+.cell.cf4{background:rgba(244,114,182,.18);border-color:#f472b6;color:#f472b6}
+.cell.cf5{background:rgba(45,212,191,.18);border-color:#2dd4bf;color:#2dd4bf}
+.cell.cf6{background:rgba(217,119,6,.18);border-color:#d97706;color:#d97706}
+.cell.cf7{background:rgba(167,139,250,.18);border-color:#a78bfa;color:#a78bfa}
+.cell.cf8{background:rgba(52,211,153,.18);border-color:#34d399;color:#34d399}
+.cell.cf9{background:rgba(251,146,60,.18);border-color:#fb923c;color:#fb923c}
+.cell.cf10{background:rgba(96,165,250,.18);border-color:#60a5fa;color:#60a5fa}
+.cell.cf11{background:rgba(232,121,249,.18);border-color:#e879f9;color:#e879f9}
+.word-list{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.wi{background:var(--card);border:1px solid rgba(45,212,191,.12);border-radius:8px;padding:.5rem .9rem;font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);transition:all .2s;}
+.wi.wi-found{color:var(--teal);border-color:var(--teal);background:rgba(45,212,191,.07);text-decoration:line-through;}
+.caca-timer{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;color:var(--teal);}
+.caca-timer.low{color:var(--red);}
+
+/* EASTER EGG */
+#screen-egg{background:radial-gradient(ellipse at 50% 40%,#1a1a00 0%,#08080f 70%);}
+.egg-wrap{width:100%;max-width:600px;text-align:center;}
+.egg-stars{font-size:1rem;letter-spacing:3px;color:var(--duck);margin-bottom:.5rem;animation:starPulse 1.5s ease-in-out infinite;}
+@keyframes starPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.egg-title{font-size:2.2rem;font-weight:800;color:var(--duck);margin-bottom:.3rem;}
+.egg-sub{color:var(--muted);font-size:.9rem;margin-bottom:1.5rem;}
+.egg-challenge-card{background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:1.8rem;margin-bottom:1.5rem;}
+.egg-q{font-size:1.15rem;font-weight:600;line-height:1.5;margin-bottom:1.2rem;}
+.egg-opts{display:flex;flex-direction:column;gap:8px;}
+.egg-opt{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;padding:.85rem 1rem;cursor:pointer;text-align:left;transition:all .2s;display:flex;align-items:center;gap:8px;}
+.egg-opt:hover:not(:disabled){border-color:var(--duck);background:rgba(245,200,66,.08);}
+.egg-opt.correct{border-color:var(--green)!important;background:rgba(34,197,94,.12)!important;color:#86efac;}
+.egg-opt.wrong{border-color:var(--red)!important;background:rgba(239,68,68,.12)!important;color:#fca5a5;}
+.egg-opt:disabled{cursor:default;}
+.egg-ltr{font-family:'Space Mono',monospace;font-weight:700;color:var(--duck);font-size:.82rem;}
+.egg-opt.correct .egg-ltr{color:var(--green);}
+.egg-opt.wrong .egg-ltr{color:var(--red);}
+.egg-result{display:none;margin-top:1.2rem;padding:1rem;border-radius:12px;font-size:.95rem;line-height:1.6;}
+.egg-result.show{display:block;}
+.egg-result.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#86efac;}
+.egg-result.fail{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;}
+.egg-score-display{font-size:3rem;font-weight:800;color:var(--duck);margin-bottom:.2rem;}
+.egg-badge{display:inline-block;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);border-radius:10px;padding:.4rem 1.2rem;font-family:'Space Mono',monospace;color:var(--duck);font-size:.88rem;margin:.5rem 0;}
+.egg-progress{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--muted);margin-bottom:1rem;}
+
+/* RANKING */
+#screen-final{align-items:center;}
+.final-wrap{width:100%;max-width:600px;}
+.final-header{text-align:center;margin-bottom:2rem;}
+.trophy{font-size:4rem;display:block;animation:pop .5s ease;}
+.ranking-list{display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem;}
+.rank-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem 1.2rem;display:flex;align-items:center;gap:14px;}
+.rank-item.rank-1{border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.06);}
+.rank-item.rank-2{border-color:rgba(192,192,192,.3);}
+.rank-item.rank-3{border-color:rgba(205,127,50,.3);}
+.rank-pos{font-family:'Space Mono',monospace;font-size:1.4rem;min-width:38px;text-align:center;}
+.rank-name{flex:1;font-size:1rem;font-weight:700;}
+.rank-detail{font-size:.78rem;color:var(--muted);}
+.rank-pts{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--duck);}
+.rank-stations{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
+.rank-st{font-size:.62rem;background:rgba(255,255,255,.06);border-radius:4px;padding:2px 5px;font-family:'Space Mono',monospace;color:var(--muted);}
+.rank-egg{font-size:.7rem;color:var(--duck);margin-top:2px;}
+.btn-reset{background:transparent;border:1.5px solid rgba(255,255,255,.15);border-radius:12px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:.88rem;padding:.6rem 1.4rem;cursor:pointer;margin-top:.5rem;}
+.btn-reset:hover{border-color:var(--red);color:var(--red);}
+.no-teams{text-align:center;color:var(--muted);padding:2rem;font-size:.95rem;}
+
+/* MODAL SENHA */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--card);border:1px solid rgba(239,68,68,.3);border-radius:20px;padding:2rem;max-width:380px;width:90%;text-align:center;}
+.modal-title{font-size:1.2rem;font-weight:700;margin-bottom:.5rem;}
+.modal-sub{color:var(--muted);font-size:.85rem;margin-bottom:1.2rem;}
+.modal-input{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;color:var(--text);font-family:'Space Mono',monospace;font-size:1rem;padding:.7rem 1rem;width:100%;outline:none;text-align:center;letter-spacing:4px;margin-bottom:.6rem;}
+.modal-input:focus{border-color:var(--red);}
+.modal-err{font-size:.78rem;color:var(--red);min-height:18px;margin-bottom:.5rem;}
+.modal-btns{display:flex;gap:8px;}
+.modal-cancel{flex:1;background:transparent;border:1.5px solid var(--border);border-radius:10px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:.9rem;padding:.7rem;cursor:pointer;}
+.modal-confirm{flex:1;background:var(--red);border:none;border-radius:10px;color:white;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;padding:.7rem;cursor:pointer;}
+
+@media(max-width:500px){
+  .options,.pc-two-col,.caca-two{flex-direction:column;}
+  .options{grid-template-columns:1fr;}
+  .parts-col,.words-col{width:100%;}
+  .logo h2{font-size:1.6rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- DUCK BACKGROUND -->
+<div id="duck-bg"></div>
+
+<!-- MODAL SENHA RESET -->
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal-box">
+    <div class="modal-title">🔒 Resetar Ranking</div>
+    <div class="modal-sub">Somente professores. Digite a senha para apagar todos os resultados.</div>
+    <input type="password" class="modal-input" id="pwd-input" placeholder="••••••" maxlength="20" />
+    <div class="modal-err" id="pwd-err"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closePwdModal()">Cancelar</button>
+      <button class="modal-confirm" onclick="confirmReset()">Apagar Tudo</button>
+    </div>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="logo">
+    <span class="logo-ducks"><span>🦆</span><span>🦆</span><span>🦆</span><span>🦆</span><span>🦆</span></span>
+    <h1>Duck Hunt Tech</h1>
+    <h2>Gincana de Informática</h2>
+  </div>
+  <div class="big-card">
+    <div class="intro-info">
+      <div class="info-item"><div class="ii-num">5</div><div class="ii-lbl">Estações</div></div>
+      <div class="info-item"><div class="ii-num">🏆</div><div class="ii-lbl">Ranking ao vivo</div></div>
+    </div>
+    <div class="station-preview">
+      <div class="sp-item"><span class="sp-duck">🦆</span><span class="sp-name">Quiz de Hardware</span><span class="sp-pts">mín. 8/12</span></div>
+      <div class="sp-item"><span class="sp-duck">💙</span><span class="sp-name">Monte o PC</span><span class="sp-pts">mín. 6/8</span></div>
+      <div class="sp-item"><span class="sp-duck">❤️</span><span class="sp-name">Diagnóstico</span><span class="sp-pts">mín. 5/7</span></div>
+      <div class="sp-item"><span class="sp-duck">💜</span><span class="sp-name">Sequência Correta</span><span class="sp-pts">mín. 2/3</span></div>
+      <div class="sp-item"><span class="sp-duck">💚</span><span class="sp-name">Caça-Palavras</span><span class="sp-pts">mín. 8/12</span></div>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin:.8rem 0;line-height:1.6;">Passe o mínimo em cada estação para avançar. Se não conseguir, tente de novo! 100% em tudo = surprise! 🥚</p>
+    <div class="field-label">NOME DA EQUIPE</div>
+    <input class="field-input" id="team-name-input" placeholder="Ex: Os Técnicos Supremos" maxlength="30" onkeydown="if(event.key==='Enter')startJourney()" />
+    <div class="field-err" id="team-err"></div>
+    <button class="btn-primary" onclick="startJourney()">Iniciar a Caçada 🦆</button>
+    <button class="btn-secondary" onclick="goToRanking()">Ver Ranking Geral 🏆</button>
+  </div>
+</div>
+
+<!-- ESTAÇÃO 1: QUIZ -->
+<div id="screen-s1" class="screen top">
+  <div class="topbar"><div class="topbar-team" id="s1-team">—</div><div class="topbar-score">Pontos: <strong id="s1-total-pts">0</strong></div></div>
+  <div class="ribbon" id="s1-ribbon"></div>
+  <div class="quiz-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:1.1rem;font-weight:800;">🦆 Estação 1 — Quiz de Hardware</div><div class="min-badge">⚡ Mínimo 8 de 12 para avançar</div></div>
+      <div class="timer-pill" id="s1-timer">20s</div>
+    </div>
+    <div class="quiz-top"><div class="q-counter" id="s1-counter">Pergunta 1 de 12</div><div class="q-counter" id="s1-score-disp">Acertos: 0</div></div>
+    <div class="q-prog"><div class="q-prog-fill" id="s1-prog" style="width:0%"></div></div>
+    <div class="q-card"><div class="q-num" id="s1-qnum">01</div><div class="q-text" id="s1-qtext"></div></div>
+    <div class="options" id="s1-options"></div>
+    <div class="q-feedback" id="s1-feedback"></div>
+  </div>
+</div>
+
+<!-- PASS -->
+<div id="screen-pass" class="screen">
+  <div class="big-card" style="text-align:center;max-width:480px;border-color:rgba(34,197,94,.3)">
+    <span class="result-icon" id="pass-icon">🎉</span>
+    <div class="result-title" style="color:var(--green)">Estação Concluída!</div>
+    <div class="result-sub" id="pass-sub">Vocês passaram!</div>
+    <div class="score-display"><div class="score-big" id="pass-score">10/12</div><div class="score-label" id="pass-label">acertos</div><div class="score-pts" id="pass-pts">+750 pts</div></div>
+    <div id="pass-next-info" style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;"></div>
+    <button class="btn-primary" id="pass-btn" onclick="advanceStation()">Próxima Estação →</button>
+  </div>
+</div>
+
+<!-- FAIL -->
+<div id="screen-fail" class="screen">
+  <div class="big-card" style="text-align:center;max-width:480px;border-color:rgba(239,68,68,.3)">
+    <span class="result-icon">😅</span>
+    <div class="result-title" style="color:var(--red)">Não Passou!</div>
+    <div class="result-sub" id="fail-sub">Pontuação insuficiente</div>
+    <div class="score-display"><div class="score-big" id="fail-score" style="color:var(--red)">5/12</div><div class="score-label" id="fail-label">acertos</div></div>
+    <div class="fail-msg" id="fail-msg"></div>
+    <div class="fail-min" id="fail-min"></div>
+    <button class="btn-primary" style="background:var(--red)" onclick="retryStation()">Tentar de Novo 🔄</button>
+  </div>
+</div>
+
+<!-- ESTAÇÃO 2: MONTE O PC -->
+<div id="screen-s2" class="screen top">
+  <div class="topbar"><div class="topbar-team" id="s2-team">—</div><div class="topbar-score">Pontos: <strong id="s2-total-pts">0</strong></div></div>
+  <div class="ribbon" id="s2-ribbon"></div>
+  <div class="pc-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:1.1rem;font-weight:800;">💙 Estação 2 — Monte o PC</div><div class="min-badge" style="color:var(--blue);background:rgba(56,189,248,.1);border-color:rgba(56,189,248,.25);">⚡ Mínimo 6 de 8 peças</div></div>
+      <div class="pc-timer" id="s2-timer">3:00</div>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:.75rem;color:var(--muted);margin-bottom:8px;" id="s2-correct-disp">Corretos: 0/8</div>
+    <div class="pc-two-col">
+      <div class="case-col"><div class="col-label">🖥️ GABINETE</div><div class="pc-case" id="pc-case"></div></div>
+      <div class="parts-col"><div class="col-label">🛒 COMPONENTES</div><div class="pc-parts" id="pc-parts"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ESTAÇÃO 3: DIAGNÓSTICO -->
+<div id="screen-s3" class="screen top">
+  <div class="topbar"><div class="topbar-team" id="s3-team">—</div><div class="topbar-score">Pontos: <strong id="s3-total-pts">0</strong></div></div>
+  <div class="ribbon" id="s3-ribbon"></div>
+  <div class="diag-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:1.1rem;font-weight:800;">❤️ Estação 3 — Diagnóstico do PC</div><div class="min-badge" style="color:var(--red);background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);">⚡ Mínimo 5 de 7 casos</div></div>
+      <div style="font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);">Caso <strong id="s3-case-num" style="color:var(--text)">1</strong>/7</div>
+    </div>
+    <div class="q-prog" style="margin-bottom:12px;"><div class="q-prog-fill" id="s3-prog" style="width:0%;background:var(--s3)"></div></div>
+    <div class="terminal" id="s3-terminal"></div>
+    <div class="diag-q"><div class="diag-ql">🔍 DIAGNÓSTICO</div><div class="diag-qt" id="s3-qtext"></div></div>
+    <div class="diag-choices" id="s3-choices"></div>
+    <div class="diag-fb" id="s3-fb"></div>
+    <div style="text-align:right;margin-top:8px;"><button class="btn-next-diag" id="s3-next-btn" onclick="s3NextCase()">Próximo →</button></div>
+  </div>
+</div>
+
+<!-- ESTAÇÃO 4: SEQUÊNCIA -->
+<div id="screen-s4" class="screen top">
+  <div class="topbar"><div class="topbar-team" id="s4-team">—</div><div class="topbar-score">Pontos: <strong id="s4-total-pts">0</strong></div></div>
+  <div class="ribbon" id="s4-ribbon"></div>
+  <div class="seq-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:1.1rem;font-weight:800;">💜 Estação 4 — Sequência Correta</div><div class="min-badge" style="color:var(--purple);background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.25);">⚡ Mínimo 2 de 3 procedimentos</div></div>
+      <div style="font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);">Procedimento <strong id="s4-pnum" style="color:var(--text)">1</strong>/3</div>
+    </div>
+    <div class="q-prog" style="margin-bottom:8px;"><div class="q-prog-fill" id="s4-prog" style="width:0%;background:var(--s4)"></div></div>
+    <div class="seq-score-bar">Pontos nesta estação: <strong id="s4-pts-disp">0</strong> | Acertos: <strong id="s4-ok-disp">0</strong>/3</div>
+    <div class="seq-challenge"><div class="seq-cn" id="s4-cn">PROCEDIMENTO 01</div><div class="seq-ct" id="s4-ct"></div></div>
+    <div class="seq-hint">☝️ Arraste os itens para a ordem correta — pontos por acertos e descontos por erros</div>
+    <ul class="sortable" id="s4-list"></ul>
+    <div class="seq-fb" id="s4-fb"></div>
+    <div style="margin-top:10px;">
+      <button class="btn-check-seq" id="s4-check-btn" onclick="s4Check()">Verificar Ordem ✓</button>
+      <button class="btn-next-seq" id="s4-next-btn" onclick="s4Next()">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ESTAÇÃO 5: CAÇA-PALAVRAS -->
+<div id="screen-s5" class="screen top">
+  <div class="topbar"><div class="topbar-team" id="s5-team">—</div><div class="topbar-score">Pontos: <strong id="s5-total-pts">0</strong></div></div>
+  <div class="ribbon" id="s5-ribbon"></div>
+  <div class="caca-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:1.1rem;font-weight:800;">💚 Estação 5 — Caça-Palavras Tech</div><div class="min-badge" style="color:var(--teal);background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.25);">⚡ Mínimo 8 de 12 palavras</div></div>
+      <div class="caca-timer" id="s5-timer">5:00</div>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:.75rem;color:var(--muted);margin-bottom:8px;">Encontradas: <strong id="s5-found" style="color:var(--text)">0</strong>/12</div>
+    <div class="caca-two">
+      <div class="grid-col"><div class="col-label">🔍 GRID</div><div id="word-grid"></div></div>
+      <div class="words-col"><div class="col-label">📋 PALAVRAS</div><ul class="word-list" id="s5-wordlist"></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- EASTER EGG -->
+<div id="screen-egg" class="screen">
+  <div class="egg-wrap">
+    <div class="egg-stars">★ ★ ★ EASTER EGG ★ ★ ★</div>
+    <div class="egg-title">🥚 MODO LENDA 🥚</div>
+    <div class="egg-sub">100% em todas as estações! Vocês são técnicos de elite.<br>Um último desafio secreto aguarda...</div>
+    <div class="egg-progress" id="egg-progress">Desafio 1 de 5</div>
+    <div class="egg-challenge-card">
+      <div class="egg-q" id="egg-q"></div>
+      <div class="egg-opts" id="egg-opts"></div>
+      <div class="egg-result" id="egg-result"></div>
+    </div>
+    <div id="egg-final" style="display:none;text-align:center;">
+      <div class="egg-score-display" id="egg-score-disp">5/5</div>
+      <div style="color:var(--muted);margin-bottom:.5rem;">desafios secretos resolvidos</div>
+      <div class="egg-badge" id="egg-badge">+500 pts bônus lenda!</div>
+      <button class="btn-primary" style="margin-top:1rem;max-width:300px;" onclick="finishGame()">Ver Ranking Final 🏆</button>
+    </div>
+  </div>
+</div>
+
+<!-- RANKING FINAL -->
+<div id="screen-final" class="screen">
+  <div class="final-wrap">
+    <div class="final-header">
+      <span class="trophy">🏆</span>
+      <h2 style="font-size:2rem;font-weight:800;margin-top:.3rem;">Ranking Geral</h2>
+      <p style="color:var(--muted);margin-top:.3rem;font-size:.9rem;">Equipes que completaram todas as estações</p>
+    </div>
+    <div class="ranking-list" id="ranking-list"></div>
+    <div style="text-align:center;">
+      <button class="btn-primary" style="max-width:300px;" onclick="goToIntro()">Nova Equipe 🦆</button>
+      <br>
+      <button class="btn-reset" onclick="openPwdModal()">🔒 Limpar Ranking (Professor)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== DUCK BACKGROUND ===== */
+(function(){
+  const bg=document.getElementById('duck-bg');
+  const emojis=['🦆','🐥','🦆','🦆','🐤','🦆'];
+  for(let i=0;i<28;i++){
+    const el=document.createElement('div');
+    el.className='bg-duck';
+    el.textContent=emojis[i%emojis.length];
+    const sway=(Math.random()-0.5)*200;
+    el.style.setProperty('--sway',sway);
+    el.style.left=Math.random()*110-5+'%';
+    el.style.animationDuration=(12+Math.random()*20)+'s';
+    el.style.animationDelay=(-Math.random()*30)+'s';
+    el.style.fontSize=(1+Math.random()*1.4)+'rem';
+    el.style.opacity=(0.04+Math.random()*0.08).toFixed(2);
+    bg.appendChild(el);
+  }
+})();
+
+/* ===== PALAVRAS PROIBIDAS ===== */
+const BANNED=[
+  'puta','puto','merda','caralho','porra','viado','bicha','cuzão','fdp','filho da puta',
+  'idiota','imbecil','retardado','cretino','vagabundo','prostituta','piranha','pédapora',
+  'nazista','hitler','racista','macaco','negro','judeu','gordo','feio','burro','otario',
+  'viadão','sapatão','crente','bosta','buceta','cu ','xota','rola','pau grosso'
+];
+function hasBadWord(str){
+  const low=str.toLowerCase();
+  return BANNED.some(w=>low.includes(w));
+}
+
+/* ===== STATE ===== */
+const STATE={team:'',currentStation:1,totalPoints:0,stationPoints:[0,0,0,0,0],perfectStations:[],eggScore:0,eggBonus:0};
+
+/* ===== SCREENS ===== */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+id);
+  el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ===== RIBBON ===== */
+const SCOL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
+function buildRibbon(cid,cur){
+  const el=document.getElementById(cid);
+  let h='';
+  for(let i=1;i<=5;i++){
+    const cls=i<cur?'done':i===cur?'active':'';
+    h+=`<div class="ribbon-step ${cls}" style="${i<=cur?'background:'+SCOL[i-1]:''}"></div>`;
+  }
+  el.innerHTML=h;
+}
+
+/* ===== INTRO ===== */
+function startJourney(){
+  const inp=document.getElementById('team-name-input');
+  const name=inp.value.trim();
+  const errEl=document.getElementById('team-err');
+  inp.classList.remove('err'); errEl.textContent='';
+  if(!name){inp.classList.add('err');errEl.textContent='Digite o nome da equipe!';inp.focus();return;}
+  if(name.length<2){inp.classList.add('err');errEl.textContent='Nome muito curto (mínimo 2 letras).';return;}
+  if(hasBadWord(name)){inp.classList.add('err');errEl.textContent='❌ Nome com conteúdo inadequado. Escolha outro nome!';return;}
+  STATE.team=name; STATE.currentStation=1; STATE.totalPoints=0;
+  STATE.stationPoints=[0,0,0,0,0]; STATE.perfectStations=[]; STATE.eggScore=0; STATE.eggBonus=0;
+  launchStation(1);
+}
+function goToIntro(){showScreen('intro');}
+function goToRanking(){renderRanking();showScreen('final');}
+
+/* ===== ROUTER ===== */
+function launchStation(n){
+  STATE.currentStation=n;
+  if(n===1)startS1();
+  else if(n===2)startS2();
+  else if(n===3)startS3();
+  else if(n===4)startS4();
+  else if(n===5)startS5();
+}
+
+function showPass(score,total,pts,stName,nextName,perfect){
+  if(perfect)STATE.perfectStations.push(STATE.currentStation);
+  document.getElementById('pass-icon').textContent=['🎉','💙','🔧','🗂️','🔍'][STATE.currentStation-1];
+  document.getElementById('pass-sub').textContent=stName+' completa!'+(perfect?' ⭐ PERFEITO!':'');
+  document.getElementById('pass-score').textContent=score+'/'+total;
+  document.getElementById('pass-label').textContent='corretos';
+  document.getElementById('pass-pts').textContent='+'+pts+' pts';
+  document.getElementById('pass-next-info').textContent=STATE.currentStation<5?'Próxima: '+nextName:'Última estação! Vamos ao ranking!';
+  document.getElementById('pass-btn').textContent=STATE.currentStation<5?'Próxima Estação →':'Finalizar 🏆';
+  showScreen('pass');
+}
+function showFail(score,total,minReq,stName){
+  document.getElementById('fail-sub').textContent=stName;
+  document.getElementById('fail-score').textContent=score+'/'+total;
+  document.getElementById('fail-label').textContent='corretos';
+  document.getElementById('fail-msg').textContent='Precisam de pelo menos '+minReq+' para avançar. Revisem o conteúdo e tentem de novo!';
+  document.getElementById('fail-min').textContent='Mínimo exigido: '+minReq+'/'+total;
+  showScreen('fail');
+}
+function advanceStation(){
+  if(STATE.currentStation>=5){checkEasterEgg();return;}
+  STATE.currentStation++;
+  launchStation(STATE.currentStation);
+}
+function retryStation(){launchStation(STATE.currentStation);}
+
+function updateTopbar(st){
+  const ids=['s1','s2','s3','s4','s5'];
+  const id=ids[st-1];
+  const t=document.getElementById(id+'-team');
+  const p=document.getElementById(id+'-total-pts');
+  if(t)t.textContent=STATE.team;
+  if(p)p.textContent=STATE.totalPoints;
+  buildRibbon(id+'-ribbon',st);
+}
+function addPoints(pts,idx){STATE.stationPoints[idx]+=pts;STATE.totalPoints+=pts;}
+
+/* ===== EASTER EGG ===== */
+function checkEasterEgg(){
+  if(STATE.perfectStations.length===5){startEasterEgg();}
+  else{finishGame();}
+}
+
+const EGG_QS=[
+  {q:"Qual é o principal fator que diferencia um SSD NVMe de um SSD SATA em termos técnicos?",opts:["Tamanho físico menor","Interface e protocolo (PCIe/NVMe vs SATA/AHCI) — até 7x mais rápido","Menor consumo de energia","Maior capacidade de armazenamento"],a:1,exp:"NVMe usa PCIe com protocolo otimizado para SSDs, eliminando gargalos do AHCI (criado para HDs mecânicos). Resultado: latências menores e muito mais IOPS."},
+  {q:"O que é Dual Channel de memória RAM e qual o seu impacto?",opts:["Usar dois pentes iguais em slots corretos para dobrar a largura de banda","Overclock automático da RAM","Usar RAM de diferentes fabricantes","Modo de economia de energia da RAM"],a:0,exp:"Dual Channel ativa dois canais de 64 bits cada, totalizando 128 bits de largura de banda. Pode aumentar o desempenho do sistema em 10-30% dependendo da carga."},
+  {q:"O que causa o fenômeno 'coil whine' em fontes e GPUs?",opts:["Superaquecimento dos capacitores","Vibração de componentes indutivos (bobinas) sob carga elétrica variável","Falta de pasta térmica","Driver desatualizado"],a:1,exp:"Coil whine é causado pela vibração mecânica de bobinas e indutores sob alta frequência elétrica. É inofensivo mas pode indicar componente de baixa qualidade ou carga excessiva."},
+  {q:"Qual é a função do TPM (Trusted Platform Module) exigido pelo Windows 11?",opts:["Aumentar a velocidade do processador","Chip dedicado para operações criptográficas e armazenamento seguro de chaves","Controlar a velocidade dos fans","Gerenciar a energia da placa-mãe"],a:1,exp:"O TPM 2.0 é um microcontrolador que realiza operações criptográficas de forma isolada do SO, armazena chaves (BitLocker, Windows Hello) e garante a integridade do boot seguro."},
+  {q:"Em uma fonte ATX, o que significa a certificação '80 PLUS Gold'?",opts:["A fonte é feita de ouro","Eficiência mínima de 87% a plena carga e 92% a 50% de carga","Potência garantida de 80W a mais do nominal","Garantia de 80 meses do fabricante"],a:1,exp:"80 PLUS certifica eficiência energética. Gold = mínimo 87% a 100% carga, 92% a 50% carga, 89% a 20%. Menos calor gerado, menos energia desperdiçada, componentes mais duráveis."}
+];
+let eggCur=0, eggScore=0;
+
+function startEasterEgg(){
+  eggCur=0; eggScore=0;
+  renderEggQ();
+  showScreen('egg');
+}
+function renderEggQ(){
+  const q=EGG_QS[eggCur];
+  document.getElementById('egg-progress').textContent=`Desafio ${eggCur+1} de ${EGG_QS.length}`;
+  document.getElementById('egg-q').textContent=q.q;
+  const opts=document.getElementById('egg-opts');
+  opts.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');
+    btn.className='egg-opt';
+    btn.innerHTML=`<span class="egg-ltr">${l}.</span> ${q.opts[i]}`;
+    btn.onclick=()=>eggPick(i);
+    opts.appendChild(btn);
+  });
+  document.getElementById('egg-result').className='egg-result';
+  document.getElementById('egg-result').innerHTML='';
+  document.getElementById('egg-final').style.display='none';
+}
+function eggPick(idx){
+  const q=EGG_QS[eggCur];
+  document.querySelectorAll('.egg-opt').forEach(b=>b.disabled=true);
+  const ok=idx===q.a;
+  document.querySelectorAll('.egg-opt')[idx].classList.add(ok?'correct':'wrong');
+  if(!ok)document.querySelectorAll('.egg-opt')[q.a].classList.add('correct');
+  if(ok)eggScore++;
+  const res=document.getElementById('egg-result');
+  res.className='egg-result show '+(ok?'ok':'fail');
+  res.innerHTML=(ok?'✅ Correto! ':'❌ Errado. ')+q.exp;
+  setTimeout(()=>{
+    eggCur++;
+    if(eggCur<EGG_QS.length)renderEggQ();
+    else showEggFinal();
+  },3000);
+}
+function showEggFinal(){
+  const bonus=eggScore*100;
+  STATE.eggScore=eggScore; STATE.eggBonus=bonus;
+  addPoints(bonus,4);
+  document.getElementById('egg-score-disp').textContent=eggScore+'/'+EGG_QS.length;
+  document.getElementById('egg-badge').textContent=`+${bonus} pts bônus LENDA para ${STATE.team}!`;
+  document.getElementById('egg-opts').innerHTML='';
+  document.getElementById('egg-result').className='egg-result';
+  document.getElementById('egg-final').style.display='block';
+  document.getElementById('egg-q').textContent='🏆 Easter Egg completo!';
+}
+
+/* ===== FINISH ===== */
+function finishGame(){
+  saveToRanking();
+  renderRanking();
+  showScreen('final');
+}
+function saveToRanking(){
+  let data=[];
+  try{data=JSON.parse(localStorage.getItem('dht_ranking')||'[]');}catch(e){}
+  const entry={team:STATE.team,total:STATE.totalPoints,stations:[...STATE.stationPoints],perfectAll:STATE.perfectStations.length===5,eggScore:STATE.eggScore,date:new Date().toLocaleDateString('pt-BR')};
+  const ex=data.findIndex(d=>d.team===STATE.team);
+  if(ex>=0){if(data[ex].total<entry.total)data[ex]=entry;}
+  else data.push(entry);
+  data.sort((a,b)=>b.total-a.total);
+  localStorage.setItem('dht_ranking',JSON.stringify(data));
+}
+function renderRanking(){
+  let data=[];
+  try{data=JSON.parse(localStorage.getItem('dht_ranking')||'[]');}catch(e){}
+  const el=document.getElementById('ranking-list');
+  if(!data.length){el.innerHTML='<div class="no-teams">Nenhuma equipe no ranking ainda. Sejam os primeiros! 🦆</div>';return;}
+  const medals=['🥇','🥈','🥉'];
+  const stN=['Quiz','Monte','Diag','Seq','Caça'];
+  el.innerHTML=data.slice(0,10).map((d,i)=>`
+    <div class="rank-item ${i<3?'rank-'+(i+1):''}">
+      <div class="rank-pos">${medals[i]||'#'+(i+1)}</div>
+      <div style="flex:1">
+        <div class="rank-name">${d.team}${d.perfectAll?' 🥚':''}</div>
+        <div class="rank-stations">${d.stations.map((s,j)=>`<span class="rank-st">${stN[j]}:${s}</span>`).join('')}${d.eggScore?`<span class="rank-st" style="color:var(--duck)">🥚:${d.eggScore*100}</span>`:''}</div>
+        <div class="rank-detail">${d.date}</div>
+      </div>
+      <div class="rank-pts">${d.total.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+/* ===== MODAL SENHA ===== */
+const RESET_PWD='PROF2025';
+function openPwdModal(){
+  document.getElementById('pwd-input').value='';
+  document.getElementById('pwd-err').textContent='';
+  document.getElementById('pwd-modal').classList.add('show');
+  setTimeout(()=>document.getElementById('pwd-input').focus(),100);
+}
+function closePwdModal(){document.getElementById('pwd-modal').classList.remove('show');}
+function confirmReset(){
+  const val=document.getElementById('pwd-input').value;
+  if(val!==RESET_PWD){document.getElementById('pwd-err').textContent='Senha incorreta!';document.getElementById('pwd-input').value='';document.getElementById('pwd-input').focus();return;}
+  localStorage.removeItem('dht_ranking');
+  closePwdModal();
+  renderRanking();
+  alert('✅ Ranking apagado com sucesso!');
+}
+document.getElementById('pwd-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closePwdModal();});
+
+/* =====================================================
+   ESTAÇÃO 1 — QUIZ DE HARDWARE (12 perguntas, mín 8)
+   ===================================================== */
+const S1_MIN=8;
+const S1_QS=[
+  {q:"Qual componente executa as instruções dos programas?",opts:["GPU","CPU","RAM","SSD"],a:1,exp:"A CPU (Unidade Central de Processamento) executa todas as instruções dos programas."},
+  {q:"O que significa POST na inicialização do PC?",opts:["Power On Self Test","Processing Operating System Task","Program Output Signal Transfer","Primary Output Start Terminal"],a:0,exp:"POST = Power On Self Test. Diagnóstico automático da BIOS ao ligar o PC."},
+  {q:"Para que serve a pasta térmica?",opts:["Lubrificar o cooler","Proteger contra umidade","Conduzir calor entre CPU e cooler","Aumentar voltagem"],a:2,exp:"A pasta térmica preenche microrrugas e melhora a transferência de calor entre processador e dissipador."},
+  {q:"Qual a função principal da memória RAM?",opts:["Armazenar dados permanentemente","Processar vídeos","Armazenar dados temporários em uso","Controlar a placa-mãe"],a:2,exp:"RAM é memória volátil que armazena temporariamente dados e programas em execução."},
+  {q:"O que é um slot M.2?",opts:["Entrada para GPU","Interface para SSDs NVMe e módulos Wi-Fi","Conector de alimentação","Slot de RAM DDR5"],a:1,exp:"O slot M.2 é uma interface compacta para SSDs NVMe de alta velocidade e módulos Wi-Fi/Bluetooth."},
+  {q:"Qual conector alimenta a placa-mãe no padrão atual?",opts:["Molex 4 pinos","ATX 20 pinos","ATX 24 pinos","SATA power"],a:2,exp:"O conector ATX de 24 pinos é o padrão atual para alimentação da placa-mãe."},
+  {q:"O que é o chipset da placa-mãe?",opts:["Mesmo que a CPU","Memória cache do processador","Conjunto de chips que gerencia a comunicação entre componentes","Controlador de vídeo integrado"],a:2,exp:"O chipset gerencia o fluxo de dados entre CPU, RAM, armazenamento e periféricos."},
+  {q:"Com que frequência é recomendada a limpeza interna do PC?",opts:["A cada 5 anos","Semanalmente","A cada 6 a 12 meses","Só quando superaquecer"],a:2,exp:"Recomenda-se limpeza interna a cada 6 a 12 meses para evitar acúmulo de poeira."},
+  {q:"O que é BIOS/UEFI?",opts:["Sistema operacional principal","Firmware que inicializa hardware e inicia o SO","Driver de vídeo","Memória de armazenamento rápido"],a:1,exp:"BIOS/UEFI é o firmware gravado na placa-mãe que inicializa o hardware e entrega controle ao SO."},
+  {q:"Ao instalar RAM, o que é essencial?",opts:["Aquecer o pente antes","Pressionar com força igual nos dois lados até as travas clicarem","Instalar com o PC ligado","Usar luvas de borracha"],a:1,exp:"RAM deve ser pressionada uniformemente nos dois lados até as travas clicarem. Nunca de um lado só."},
+  {q:"O que é a interface SATA?",opts:["Tipo de RAM","Protocolo para HDs e SSDs 2.5\"","Padrão de slot de expansão","Tecnologia de resfriamento líquido"],a:1,exp:"SATA (Serial ATA) é a interface padrão para HDs e SSDs de 2.5\" ou 3.5\"."},
+  {q:"O que indica um capacitor inchado na placa-mãe?",opts:["Necessidade de atualizar driver","Falta de RAM","Defeito físico causando falhas e travamentos","CPU muito rápida"],a:2,exp:"Capacitores inchados indicam defeito físico. Causam instabilidade, travamentos e podem queimar a placa. Necessita reparo ou substituição."}
+];
+let s1Cur=0,s1Score=0,s1Timer=null,s1Time=20;
+
+function startS1(){
+  s1Cur=0;s1Score=0;s1Time=20;clearInterval(s1Timer);
+  STATE.stationPoints[0]=0;updateTopbar(1);showScreen('s1');s1LoadQ();
+}
+function s1LoadQ(){
+  const q=S1_QS[s1Cur];
+  document.getElementById('s1-counter').textContent=`Pergunta ${s1Cur+1} de ${S1_QS.length}`;
+  document.getElementById('s1-score-disp').textContent=`Acertos: ${s1Score}`;
+  document.getElementById('s1-qnum').textContent=String(s1Cur+1).padStart(2,'0');
+  document.getElementById('s1-qtext').textContent=q.q;
+  document.getElementById('s1-prog').style.width=`${(s1Cur/S1_QS.length)*100}%`;
+  const opts=document.getElementById('s1-options');opts.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-ltr">${l}.</span>${q.opts[i]}`;btn.onclick=()=>s1Pick(i);opts.appendChild(btn);
+  });
+  document.getElementById('s1-feedback').className='q-feedback';document.getElementById('s1-feedback').innerHTML='';
+  s1StartTimer();updateTopbar(1);
+}
+function s1StartTimer(){
+  clearInterval(s1Timer);s1Time=20;s1UpdateTimer();
+  s1Timer=setInterval(()=>{s1Time--;s1UpdateTimer();if(s1Time<=0){clearInterval(s1Timer);s1TimeOut();}},1000);
+}
+function s1UpdateTimer(){
+  const el=document.getElementById('s1-timer');el.textContent=s1Time+'s';
+  el.className=s1Time<=6?'timer-pill urgent':'timer-pill';
+}
+function s1TimeOut(){
+  document.querySelectorAll('#s1-options .opt-btn').forEach(b=>b.disabled=true);
+  const q=S1_QS[s1Cur];
+  document.querySelectorAll('#s1-options .opt-btn')[q.a].classList.add('correct');
+  const fb=document.getElementById('s1-feedback');fb.className='q-feedback show';
+  fb.innerHTML=`⏰ Tempo! Resposta: <strong>${['A','B','C','D'][q.a]}. ${q.opts[q.a]}</strong>. ${q.exp}`;
+  setTimeout(s1Next,3000);
+}
+function s1Pick(idx){
+  clearInterval(s1Timer);const q=S1_QS[s1Cur];
+  document.querySelectorAll('#s1-options .opt-btn').forEach(b=>b.disabled=true);
+  const ok=idx===q.a;
+  document.querySelectorAll('#s1-options .opt-btn')[idx].classList.add(ok?'correct':'wrong');
+  if(!ok)document.querySelectorAll('#s1-options .opt-btn')[q.a].classList.add('correct');
+  if(ok){s1Score++;addPoints(100,0);updateTopbar(1);}
+  const fb=document.getElementById('s1-feedback');fb.className='q-feedback show';
+  fb.innerHTML=ok?`✅ Correto! ${q.exp}`:`❌ Errado. ${q.exp}`;
+  setTimeout(s1Next,3000);
+}
+function s1Next(){s1Cur++;if(s1Cur<S1_QS.length)s1LoadQ();else s1Finish();}
+function s1Finish(){
+  document.getElementById('s1-prog').style.width='100%';clearInterval(s1Timer);
+  const perfect=s1Score===S1_QS.length;
+  if(s1Score>=S1_MIN)showPass(s1Score,S1_QS.length,STATE.stationPoints[0],'Estação 1 — Quiz de Hardware','Monte o PC 💙',perfect);
+  else showFail(s1Score,S1_QS.length,S1_MIN,'Estação 1 — Quiz de Hardware');
+}
+
+/* =====================================================
+   ESTAÇÃO 2 — MONTE O PC (mín 6/8)
+   ===================================================== */
+const S2_MIN=6;
+const S2_SLOTS=[
+  {id:'mobo',ico:'📋',name:'Placa-mãe'},{id:'cpu',ico:'🧠',name:'Processador'},
+  {id:'cooler',ico:'🌀',name:'Resfriamento CPU'},{id:'ram',ico:'📊',name:'Memória RAM'},
+  {id:'gpu',ico:'🎮',name:'Placa de Vídeo'},{id:'ssd',ico:'💾',name:'Armazenamento'},
+  {id:'psu',ico:'🔌',name:'Fonte de Alimentação'},{id:'fan',ico:'💨',name:'Fan do Gabinete'},
+];
+const S2_PARTS=[
+  {id:'gpu',ico:'🎮',name:'RTX 4060 Ti',desc:'Placa de vídeo'},{id:'cpu',ico:'🧠',name:'Intel Core i7-14700',desc:'Processador'},
+  {id:'psu',ico:'🔌',name:'Fonte 750W 80+ Gold',desc:'Alimentação'},{id:'mobo',ico:'📋',name:'Placa-mãe Z790 ATX',desc:'Board principal'},
+  {id:'ram',ico:'📊',name:'DDR5 32GB (2×16)',desc:'Memória RAM'},{id:'cooler',ico:'🌀',name:'Cooler + Pasta Térmica',desc:'Resfriamento'},
+  {id:'ssd',ico:'💾',name:'SSD NVMe 1TB M.2',desc:'Armazenamento'},{id:'fan',ico:'💨',name:'Case Fan 120mm ARGB',desc:'Ventilação'},
+];
+let s2Correct=0,s2DragSrc=null,s2Timer=null,s2Sec=180;
+
+function startS2(){
+  s2Correct=0;s2Sec=180;s2DragSrc=null;clearInterval(s2Timer);
+  STATE.stationPoints[1]=0;updateTopbar(2);buildS2();showScreen('s2');s2StartTimer();
+}
+function buildS2(){
+  const cEl=document.getElementById('pc-case');
+  cEl.innerHTML=S2_SLOTS.map(s=>`<div class="pc-slot" id="slot-${s.id}" ondragover="s2Over(event)" ondrop="s2Drop(event,'${s.id}')" ondragleave="s2Leave(event)"><span class="slot-ico">${s.ico}</span><div class="slot-info"><div class="slot-name">${s.name}</div><div class="slot-filled" id="sf-${s.id}">— vazio —</div></div><span class="slot-check" id="sc-${s.id}"></span></div>`).join('');
+  const pEl=document.getElementById('pc-parts');
+  const sh=[...S2_PARTS].sort(()=>Math.random()-.5);
+  pEl.innerHTML=sh.map(p=>`<div class="pc-part" id="pp-${p.id}" draggable="true" ondragstart="s2DragStart(event,'${p.id}')"><span class="part-ico">${p.ico}</span><div><div class="part-name">${p.name}</div><div class="part-desc2">${p.desc}</div></div></div>`).join('');
+  document.getElementById('s2-correct-disp').textContent='Corretos: 0/8';
+}
+function s2StartTimer(){
+  s2Timer=setInterval(()=>{
+    s2Sec--;const m=Math.floor(s2Sec/60),s=s2Sec%60;
+    const el=document.getElementById('s2-timer');el.textContent=`${m}:${String(s).padStart(2,'0')}`;
+    el.className=s2Sec<=30?'pc-timer urgent':'pc-timer';
+    if(s2Sec<=0){clearInterval(s2Timer);s2Finish();}
+  },1000);
+}
+function s2DragStart(e,id){s2DragSrc=id;document.getElementById('pp-'+id).classList.add('part-dragging');}
+function s2Over(e){e.preventDefault();e.currentTarget.classList.add('slot-over');}
+function s2Leave(e){e.currentTarget.classList.remove('slot-over');}
+function s2Drop(e,slotId){
+  e.preventDefault();e.currentTarget.classList.remove('slot-over');
+  if(!s2DragSrc)return;
+  const part=document.getElementById('pp-'+s2DragSrc);
+  part.classList.remove('part-dragging');
+  if(s2DragSrc===slotId){
+    document.getElementById('sf-'+slotId).textContent=part.querySelector('.part-name').textContent;
+    document.getElementById('slot-'+slotId).classList.add('slot-correct');
+    document.getElementById('sc-'+slotId).textContent='✅';
+    part.classList.add('part-used');s2Correct++;addPoints(100,1);updateTopbar(2);
+    document.getElementById('s2-correct-disp').textContent=`Corretos: ${s2Correct}/8`;
+    if(s2Correct>=8){clearInterval(s2Timer);setTimeout(s2Finish,500);}
+  }else{
+    const sl=document.getElementById('slot-'+slotId);sl.classList.add('slot-wrong');setTimeout(()=>sl.classList.remove('slot-wrong'),700);
+  }
+  s2DragSrc=null;
+}
+function s2Finish(){
+  clearInterval(s2Timer);const perfect=s2Correct===8;
+  if(s2Correct>=S2_MIN)showPass(s2Correct,8,STATE.stationPoints[1],'Estação 2 — Monte o PC','Diagnóstico ❤️',perfect);
+  else showFail(s2Correct,8,S2_MIN,'Estação 2 — Monte o PC');
+}
+
+/* =====================================================
+   ESTAÇÃO 3 — DIAGNÓSTICO (7 casos, mín 5)
+   ===================================================== */
+const S3_MIN=5;
+const S3_CASES=[
+  {log:['> BOOT INICIADO...','> CPU: OK','> RAM 16GB: OK','> POST: 1 BIPE LONGO + 2 CURTOS','> VGA: FALHA NA INICIALIZAÇÃO','> TELA: SEM SINAL'],warn:[3,4,5],q:"PC emite 1 bipe longo e 2 curtos, tela preta. Problema?",opts:["HD com setores defeituosos","Problema na GPU","RAM insuficiente","CPU superaquecida"],a:1,exp:"Bipes 1L+2C na BIOS AMI = falha de vídeo. GPU precisa ser verificada."},
+  {log:['> INICIALIZAÇÃO','> TEMP CPU: 102°C ⚠️','> TEMP GPU: 44°C OK','> FAN COOLER: 0 RPM ❌','> THERMAL THROTTLING ATIVO','> DESEMPENHO: 18% DO NORMAL'],warn:[1,3,4,5],q:"CPU a 102°C, cooler 0 RPM, sistema lento. Primeira ação?",opts:["Reinstalar Windows","Trocar cooler e reaplicar pasta térmica","Adicionar mais RAM","Atualizar drivers"],a:1,exp:"0 RPM no cooler indica falha. Temp crítica. Substituir cooler e reaplicar pasta é urgente."},
+  {log:['> VERIFICAÇÃO DE MEMÓRIA','> SLOT A1: DDR5 8GB — OK','> SLOT A2: DDR5 8GB — ERRO DE PARIDADE ❌','> MEMTEST86: 1.247 falhas','> BSOD: MEMORY_MANAGEMENT','> CÓDIGO STOP: 0x0000001A'],warn:[2,3,4,5],q:"BSOD MEMORY_MANAGEMENT, 1247 erros no slot A2. Causa?",opts:["Vírus","Fonte fraca","Pente de RAM defeituoso no slot A2","HD com erro"],a:2,exp:"MEMORY_MANAGEMENT + falhas localizadas no slot A2 = pente de RAM defeituoso. Testar pentes separadamente."},
+  {log:['> SMART REPORT — WD Blue 1TB','> REALLOCATED SECTORS: 847 ❌','> PENDING SECTORS: 124 ❌','> UNCORRECTABLE ERRORS: 32 ❌','> SMART STATUS: FALHA IMINENTE ⚠️','> TEMPERATURA: 51°C (alto)'],warn:[1,2,3,4,5],q:"SMART mostra 847 setores realocados e FALHA IMINENTE. O que fazer?",opts:["Formatar — resolve tudo","Ignorar, é alarme falso","Backup urgente e substituir o HD","Desfragmentar"],a:2,exp:"Setores realocados elevados + SMART crítico = falha mecânica iminente. Backup URGENTE e troca de HD. Formatar não resolve problema físico."},
+  {log:['> LOG DE ENERGIA','> TENSÃO 12V: 9.8V (esperado: ±5%) ❌','> GPU_POWER_6PIN: NÃO DETECTADO ❌','> REINICIALIZAÇÕES: 7x hoje','> CONSUMO: 720W','> FONTE: 450W ❌'],warn:[1,2,3,4,5],q:"PC reinicia sob carga, tensão baixa, consumo 720W com fonte 450W. Diagnóstico?",opts:["Driver da GPU corrompido","CPU com defeito","Fonte subdimensionada","RAM incompatível"],a:2,exp:"720W de consumo com fonte de 450W = fonte incapaz de sustentar a carga. Instalar fonte de mínimo 850W."},
+  {log:['> ANÁLISE DE REDE','> DHCP: SEM RESPOSTA ❌','> IP OBTIDO: 169.254.x.x (APIPA)','> PING GATEWAY: TIMEOUT','> DRIVER NIC: NÃO CARREGADO ❌','> CABO: DETECTADO OK'],warn:[1,2,4,5],q:"IP 169.254.x.x, cabo OK, driver NIC não carregado. Solução?",opts:["Trocar o cabo","Reinstalar driver da placa de rede","Formatar o HD","Aumentar RAM"],a:1,exp:"IP APIPA = falha em obter DHCP. Driver NIC ausente é a causa. Reinstalar/atualizar driver resolve."},
+  {log:['> DIAGNÓSTICO DE BOOT','> BOOTMGR: NÃO ENCONTRADO ❌','> VOLUME BOOT: CORROMPIDO','> RECUPERAÇÃO: FALHOU','> DISCO DETECTADO: SIM','> SO: NÃO DETECTADO'],warn:[1,2,3,4,5],q:"BOOTMGR não encontrado, volume corrompido, disco íntegro. Melhor solução?",opts:["Trocar HD imediatamente","Pendrive Windows > Reparar Inicialização","Reinstalar drivers","Aumentar RAM"],a:1,exp:"BOOTMGR corrompido com disco íntegro pode ser reparado pelo pendrive de instalação do Windows via 'Reparar seu computador > Reparo de Inicialização'."}
+];
+let s3Cur=0,s3Score=0;
+
+function startS3(){s3Cur=0;s3Score=0;STATE.stationPoints[2]=0;updateTopbar(3);showScreen('s3');s3Render();}
+function s3Render(){
+  const c=S3_CASES[s3Cur];
+  document.getElementById('s3-case-num').textContent=s3Cur+1;
+  document.getElementById('s3-prog').style.width=`${(s3Cur/S3_CASES.length)*100}%`;
+  document.getElementById('s3-terminal').innerHTML=`<div class="term-hdr"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="term-ttl">SYSTEM DIAGNOSTIC — CASO ${s3Cur+1}</span></div>${c.log.map((l,i)=>{const cls=c.warn.includes(i)?(l.includes('❌')||l.includes('FALHA')||l.includes('NÃO')||l.includes('ERRO'))?'tl-err':'tl-warn':'tl-ok';return`<div class="term-line"><span class="tl-lbl">[${String(i).padStart(2,'0')}] </span><span class="${cls}">${l}</span></div>`;}).join('')}`;
+  document.getElementById('s3-qtext').textContent=c.q;
+  const ch=document.getElementById('s3-choices');ch.innerHTML='';
+  c.opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='diag-btn';btn.innerHTML=`<span class="diag-num">[${i+1}]</span>${opt}`;btn.onclick=()=>s3Pick(i);ch.appendChild(btn);});
+  document.getElementById('s3-fb').className='diag-fb';document.getElementById('s3-next-btn').className='btn-next-diag';
+  updateTopbar(3);
+}
+function s3Pick(idx){
+  const c=S3_CASES[s3Cur];
+  document.querySelectorAll('.diag-btn').forEach(b=>b.disabled=true);
+  const ok=idx===c.a;
+  document.querySelectorAll('.diag-btn')[idx].classList.add(ok?'correct':'wrong');
+  if(!ok)document.querySelectorAll('.diag-btn')[c.a].classList.add('correct');
+  if(ok){s3Score++;addPoints(150,2);updateTopbar(3);}
+  const fb=document.getElementById('s3-fb');fb.className='diag-fb show';
+  fb.innerHTML=(ok?'✅ <strong>Correto!</strong> ':'❌ <strong>Incorreto.</strong> ')+c.exp;
+  document.getElementById('s3-next-btn').className='btn-next-diag show';
+}
+function s3NextCase(){
+  s3Cur++;
+  if(s3Cur<S3_CASES.length)s3Render();
+  else{
+    const perfect=s3Score===S3_CASES.length;
+    if(s3Score>=S3_MIN)showPass(s3Score,S3_CASES.length,STATE.stationPoints[2],'Estação 3 — Diagnóstico','Sequência 💜',perfect);
+    else showFail(s3Score,S3_CASES.length,S3_MIN,'Estação 3 — Diagnóstico');
+  }
+}
+
+/* =====================================================
+   ESTAÇÃO 4 — SEQUÊNCIA (3 procs, mín 2, pontuação por acertos/erros)
+   ===================================================== */
+const S4_MIN=2;
+const S4_PROCS=[
+  {title:"Manutenção Preventiva Completa",desc:"Ordene os passos para realizar uma manutenção preventiva em um desktop.",items:[{id:'a',ico:'🔌',text:'Desligar e desconectar o cabo de energia'},{id:'b',ico:'🌍',text:'Tocar em superfície metálica aterrada (descarregar estática)'},{id:'c',ico:'📸',text:'Fotografar o interior antes de desmontar qualquer coisa'},{id:'d',ico:'💨',text:'Limpar com ar comprimido: cooler, fonte, slots e placa-mãe'},{id:'e',ico:'🌀',text:'Remover o cooler e limpar a pasta térmica antiga da CPU'},{id:'f',ico:'🧴',text:'Aplicar nova pasta térmica e reinstalar o cooler'},{id:'g',ico:'🔍',text:'Verificar capacitores, cabos e conexões visualmente'},{id:'h',ico:'🔩',text:'Reconectar cabos e fechar o gabinete'},{id:'i',ico:'▶️',text:'Ligar e verificar temperaturas na BIOS'}],correct:['a','b','c','d','e','f','g','h','i'],exp:"Segurança (desligar+estática) → documentar → limpar → pasta → inspecionar → fechar → testar."},
+  {title:"Substituição de Fonte de Alimentação",desc:"Organize os passos para substituir uma fonte defeituosa com segurança.",items:[{id:'a',ico:'🔍',text:'Confirmar diagnóstico: fonte com defeito comprovado'},{id:'b',ico:'📏',text:'Verificar wattagem e formato necessário (ATX, SFX)'},{id:'c',ico:'🛒',text:'Adquirir fonte com 20% de folga na wattagem'},{id:'d',ico:'🔌',text:'Desligar o PC e remover o cabo de energia'},{id:'e',ico:'📝',text:'Fotografar e anotar todas as conexões da fonte atual'},{id:'f',ico:'❌',text:'Desconectar todos os cabos da fonte defeituosa'},{id:'g',ico:'🔩',text:'Remover os parafusos e retirar a fonte do gabinete'},{id:'h',ico:'✨',text:'Instalar nova fonte e reconectar todos os cabos'},{id:'i',ico:'▶️',text:'Testar o funcionamento completo do sistema'}],correct:['a','b','c','d','e','f','g','h','i'],exp:"Diagnosticar → especificar → comprar → desligar → documentar → desconectar → remover → instalar → testar."},
+  {title:"Formatação e Reinstalação do Windows 11",desc:"Ordene os passos para formatar e reinstalar o Windows 11 do zero.",items:[{id:'a',ico:'💾',text:'Fazer backup completo dos dados do usuário'},{id:'b',ico:'🖥️',text:'Verificar se o hardware atende os requisitos do Windows 11'},{id:'c',ico:'📀',text:'Criar pendrive bootável com a ISO do Windows 11'},{id:'d',ico:'⚙️',text:'Configurar BIOS/UEFI para iniciar pelo pendrive'},{id:'e',ico:'🗑️',text:'Formatar a partição do sistema na instalação'},{id:'f',ico:'📦',text:'Instalar o Windows e concluir a configuração inicial'},{id:'g',ico:'🔄',text:'Instalar drivers: chipset, vídeo, áudio e rede'},{id:'h',ico:'🛡️',text:'Fazer Windows Update e instalar antivírus'},{id:'i',ico:'✅',text:'Restaurar dados do backup e entregar ao usuário'}],correct:['a','b','c','d','e','f','g','h','i'],exp:"Backup antes de tudo → verificar compatibilidade → criar mídia → boot → instalar → drivers → atualizar → restaurar."}
+];
+let s4Cur=0,s4TotalPts=0,s4OkCount=0,s4DragSrc2=null,s4Checked=false;
+
+function startS4(){
+  s4Cur=0;s4TotalPts=0;s4OkCount=0;STATE.stationPoints[3]=0;
+  updateTopbar(4);showScreen('s4');s4Render();
+}
+function s4Render(){
+  const p=S4_PROCS[s4Cur];s4Checked=false;
+  document.getElementById('s4-pnum').textContent=s4Cur+1;
+  document.getElementById('s4-prog').style.width=`${(s4Cur/S4_PROCS.length)*100}%`;
+  document.getElementById('s4-cn').textContent=`PROCEDIMENTO ${String(s4Cur+1).padStart(2,'0')}`;
+  document.getElementById('s4-ct').textContent=p.desc;
+  document.getElementById('s4-pts-disp').textContent=s4TotalPts;
+  document.getElementById('s4-ok-disp').textContent=s4OkCount;
+  const sh=[...p.items].sort(()=>Math.random()-.5);
+  const list=document.getElementById('s4-list');list.innerHTML='';
+  sh.forEach((item,i)=>{
+    const li=document.createElement('li');li.className='sort-item';li.draggable=true;li.dataset.id=item.id;
+    li.innerHTML=`<span class="si-handle">⠿</span><span class="si-num">${String(i+1).padStart(2,'0')}</span><span class="si-ico">${item.ico}</span><span class="si-text">${item.text}</span><span class="si-status"></span>`;
+    li.addEventListener('dragstart',()=>{s4DragSrc2=li;li.classList.add('si-drag');});
+    li.addEventListener('dragend',()=>li.classList.remove('si-drag'));
+    li.addEventListener('dragover',e=>{e.preventDefault();li.classList.add('si-over');});
+    li.addEventListener('dragleave',()=>li.classList.remove('si-over'));
+    li.addEventListener('drop',e=>{
+      e.preventDefault();li.classList.remove('si-over');
+      if(!s4DragSrc2||s4DragSrc2===li)return;
+      const items=[...list.children];const si=items.indexOf(s4DragSrc2),ti=items.indexOf(li);
+      if(si<ti)list.insertBefore(s4DragSrc2,li.nextSibling);else list.insertBefore(s4DragSrc2,li);
+      s4UpdateNums();
+    });
+    list.appendChild(li);
+  });
+  document.getElementById('s4-fb').className='seq-fb';
+  document.getElementById('s4-next-btn').className='btn-next-seq';
+  document.getElementById('s4-check-btn').style.display='inline-block';
+  updateTopbar(4);
+}
+function s4UpdateNums(){document.querySelectorAll('.sort-item').forEach((el,i)=>el.querySelector('.si-num').textContent=String(i+1).padStart(2,'0'));}
+function s4Check(){
+  if(s4Checked)return;s4Checked=true;
+  const p=S4_PROCS[s4Cur];
+  const items=document.querySelectorAll('.sort-item');
+  let okCount=0,errCount=0;
+  items.forEach((el,i)=>{
+    el.classList.remove('si-ok','si-fail');
+    const ok=el.dataset.id===p.correct[i];
+    el.classList.add(ok?'si-ok':'si-fail');el.querySelector('.si-status').textContent=ok?'✅':'❌';
+    if(ok)okCount++;else errCount++;
+  });
+  // Pontuação: +30 por acerto, -10 por erro, mínimo 0
+  const pts=Math.max(0,okCount*30-errCount*10);
+  s4TotalPts+=pts;
+  if(okCount===items.length)s4OkCount++;
+  addPoints(pts,3);updateTopbar(4);
+  document.getElementById('s4-pts-disp').textContent=s4TotalPts;
+  document.getElementById('s4-ok-disp').textContent=s4OkCount;
+  const allOk=okCount===items.length;
+  const fb=document.getElementById('s4-fb');fb.className='seq-fb show';
+  fb.innerHTML=`${allOk?'✅ <strong>Sequência perfeita!</strong>':'⚠️ <strong>Parcialmente correto.</strong>'} Acertos: ${okCount}/${items.length} | Erros: ${errCount} | Pontos ganhos: <strong>+${pts}</strong><br><small>${p.exp}</small>`;
+  document.getElementById('s4-next-btn').className='btn-next-seq show';
+  document.getElementById('s4-check-btn').style.display='none';
+}
+function s4Next(){
+  s4Cur++;
+  if(s4Cur<S4_PROCS.length)s4Render();
+  else{
+    const perfect=s4OkCount===S4_PROCS.length;
+    if(s4OkCount>=S4_MIN)showPass(s4OkCount,S4_PROCS.length,STATE.stationPoints[3],'Estação 4 — Sequência','Caça-Palavras 💚',perfect);
+    else showFail(s4OkCount,S4_PROCS.length,S4_MIN,'Estação 4 — Sequência Correta');
+  }
+}
+
+/* =====================================================
+   ESTAÇÃO 5 — CAÇA-PALAVRAS (12 palavras, mín 8)
+   ===================================================== */
+const S5_MIN=8;
+const S5_WORDS=['BIOS','CACHE','CHIPSET','CPU','DDR5','DRIVER','FIRMWARE','GPU','MOBO','NVME','SATA','SLOT'];
+const S5_SIZE=16;
+let s5Grid=[],s5Placed=[],s5FoundCount=0,s5FirstCell=null,s5FoundCells={},s5TimerInt=null,s5Sec=300;
+
+function startS5(){
+  s5FoundCount=0;s5Sec=300;s5FirstCell=null;s5FoundCells={};clearInterval(s5TimerInt);
+  STATE.stationPoints[4]=0;updateTopbar(5);s5BuildGrid();s5RenderGrid();s5RenderWordList();showScreen('s5');s5StartTimer();
+}
+function s5BuildGrid(){
+  s5Grid=Array.from({length:S5_SIZE},()=>Array(S5_SIZE).fill(''));s5Placed=[];
+  const dirs=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+  S5_WORDS.forEach(word=>{
+    let ok=false,tries=0;
+    while(!ok&&tries<300){
+      tries++;const dir=dirs[Math.floor(Math.random()*dirs.length)];
+      const sr=Math.floor(Math.random()*S5_SIZE),sc=Math.floor(Math.random()*S5_SIZE);
+      const cells=[];let valid=true;
+      for(let i=0;i<word.length;i++){
+        const r=sr+dir[0]*i,c=sc+dir[1]*i;
+        if(r<0||r>=S5_SIZE||c<0||c>=S5_SIZE){valid=false;break;}
+        if(s5Grid[r][c]!==''&&s5Grid[r][c]!==word[i]){valid=false;break;}
+        cells.push([r,c]);
+      }
+      if(valid){cells.forEach(([r,c],i)=>s5Grid[r][c]=word[i]);s5Placed.push({word,cells});ok=true;}
+    }
+  });
+  const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let r=0;r<S5_SIZE;r++)for(let c=0;c<S5_SIZE;c++)if(!s5Grid[r][c])s5Grid[r][c]=abc[Math.floor(Math.random()*abc.length)];
+}
+function s5RenderGrid(){
+  const el=document.getElementById('word-grid');el.style.gridTemplateColumns=`repeat(${S5_SIZE},1fr)`;el.innerHTML='';
+  for(let r=0;r<S5_SIZE;r++)for(let c=0;c<S5_SIZE;c++){
+    const cell=document.createElement('div');cell.className='cell';cell.textContent=s5Grid[r][c];
+    cell.dataset.r=r;cell.dataset.c=c;cell.onclick=()=>s5ClickCell(cell,r,c);el.appendChild(cell);
+  }
+}
+function s5RenderWordList(){
+  document.getElementById('s5-wordlist').innerHTML=S5_WORDS.map(w=>`<li class="wi" id="wi-${w}">${w}</li>`).join('');
+}
+function s5GetCell(r,c){return document.querySelector(`#word-grid .cell[data-r="${r}"][data-c="${c}"]`);}
+function s5ClickCell(cell,r,c){
+  if(s5FoundCells[`${r},${c}`])return;
+  if(!s5FirstCell){s5FirstCell={r,c};cell.classList.add('c-sel');return;}
+  document.querySelectorAll('.cell.c-sel').forEach(el=>el.classList.remove('c-sel'));
+  const dr=r-s5FirstCell.r,dc=c-s5FirstCell.c;const len=Math.max(Math.abs(dr),Math.abs(dc));
+  if(len===0){s5FirstCell=null;return;}
+  if(Math.abs(dr)>0&&Math.abs(dc)>0&&Math.abs(dr)!==Math.abs(dc)){s5FirstCell=null;return;}
+  const stepR=dr===0?0:dr/Math.abs(dr),stepC=dc===0?0:dc/Math.abs(dc);
+  const path=[];for(let i=0;i<=len;i++)path.push([s5FirstCell.r+stepR*i,s5FirstCell.c+stepC*i]);
+  const word=path.map(([pr,pc])=>s5Grid[pr][pc]).join('');const rev=[...word].reverse().join('');
+  const match=s5Placed.find(p=>(p.word===word||p.word===rev)&&!document.getElementById('wi-'+p.word).classList.contains('wi-found'));
+  s5FirstCell=null;
+  if(match){
+    const ci=S5_WORDS.indexOf(match.word);
+    path.forEach(([pr,pc])=>{const cl=s5GetCell(pr,pc);cl.classList.add('c-found','cf'+ci);s5FoundCells[`${pr},${pc}`]=true;});
+    document.getElementById('wi-'+match.word).classList.add('wi-found');
+    s5FoundCount++;addPoints(80,4);updateTopbar(5);
+    document.getElementById('s5-found').textContent=s5FoundCount;
+    if(s5FoundCount>=S5_WORDS.length){clearInterval(s5TimerInt);setTimeout(s5Finish,500);}
+  }
+}
+function s5StartTimer(){
+  s5TimerInt=setInterval(()=>{
+    s5Sec--;const m=Math.floor(s5Sec/60),s=s5Sec%60;
+    const el=document.getElementById('s5-timer');el.textContent=`${m}:${String(s).padStart(2,'0')}`;
+    el.className=s5Sec<=60?'caca-timer low':'caca-timer';
+    if(s5Sec<=0){clearInterval(s5TimerInt);s5Finish();}
+  },1000);
+}
+function s5Finish(){
+  clearInterval(s5TimerInt);const perfect=s5FoundCount===S5_WORDS.length;
+  if(s5FoundCount>=S5_MIN)showPass(s5FoundCount,S5_WORDS.length,STATE.stationPoints[4],'Estação 5 — Caça-Palavras','Ranking Final 🏆',perfect);
+  else showFail(s5FoundCount,S5_WORDS.length,S5_MIN,'Estação 5 — Caça-Palavras');
+}
+</script>
+</body>
+</html>
